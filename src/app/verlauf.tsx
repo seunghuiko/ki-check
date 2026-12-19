@@ -1,8 +1,9 @@
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
+import { PII_LABEL, removedFindings } from '@/lib/check';
 import { useSession } from '@/state/session';
 import { colors, spacing } from '@/theme';
-import type { Decision } from '@/types';
+import type { Decision, HistoryEntry, PiiFinding } from '@/types';
 
 const DECISION_LABEL: Record<Decision, string> = {
   send: 'Gesendet',
@@ -32,10 +33,28 @@ export default function HistoryScreen() {
           <Text style={styles.text} numberOfLines={3}>
             {item.sent ?? item.original}
           </Text>
+          <PiiSummary entry={item} />
           {item.trust !== undefined && <Text style={styles.meta}>Vertrauen: {item.trust}/5</Text>}
         </View>
       )}
     />
+  );
+}
+
+function labels(findings: PiiFinding[]) {
+  return [...new Set(findings.map((f) => PII_LABEL[f.type]))].join(', ');
+}
+
+/** What personal data left the device and what was removed. */
+function PiiSummary({ entry }: { entry: HistoryEntry }) {
+  if (entry.findings.length === 0 || entry.sent === null) return null;
+  const removed = removedFindings(entry.findings, entry.sent);
+  const sent = entry.findings.filter((f) => !removed.includes(f));
+  return (
+    <>
+      {sent.length > 0 && <Text style={styles.meta}>Gesendet: {labels(sent)}</Text>}
+      {removed.length > 0 && <Text style={styles.meta}>Entfernt: {labels(removed)}</Text>}
+    </>
   );
 }
 

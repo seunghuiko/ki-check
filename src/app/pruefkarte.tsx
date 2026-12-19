@@ -3,27 +3,50 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { Chip } from '@/components/Chip';
+import { MarkedText } from '@/components/MarkedText';
+import { PII_LABEL, QUESTION_INFO } from '@/lib/check';
 import { useSession } from '@/state/session';
-import { colors, spacing } from '@/theme';
+import { colors, highlight, spacing } from '@/theme';
 
 /** Screen 2 – Prüfkarte (core): personal data, question type, trust hint, four choices. */
 export default function CheckCardScreen() {
-  const { draft, decide, reset } = useSession();
+  const { draft, check, decide, reset } = useSession();
+  const info = QUESTION_INFO[check.questionType];
+  const risk = highlight.risk[info.risk];
+  const hasPii = check.findings.length > 0;
+  const types = [...new Set(check.findings.map((f) => f.type))];
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Card title="Ihre Frage">
-        <Text style={styles.body}>{draft}</Text>
+        <MarkedText text={draft} findings={check.findings} />
       </Card>
 
-      {/* Step 2: dummy findings; step 4: regex + LLM classification. */}
       <Card title="Persönliche Daten">
-        <Text style={styles.placeholder}>Noch keine Prüfung – Platzhalter.</Text>
+        {hasPii ? (
+          <>
+            <Text style={styles.body}>
+              {check.findings.length === 1
+                ? '1 persönliche Angabe gefunden:'
+                : `${check.findings.length} persönliche Angaben gefunden:`}
+            </Text>
+            <View style={styles.chips}>
+              {types.map((t) => (
+                <Chip key={t} label={PII_LABEL[t]} background={highlight.piiBackground} color={highlight.piiText} />
+              ))}
+            </View>
+          </>
+        ) : (
+          <Text style={styles.body}>Keine persönlichen Daten gefunden.</Text>
+        )}
       </Card>
 
-      {/* Step 2: question type + trust hint, e.g. "Faktenfrage → Quelle prüfen". */}
       <Card title="Fragetyp und Vertrauenshinweis">
-        <Text style={styles.placeholder}>Noch keine Einschätzung – Platzhalter.</Text>
+        <View style={styles.chips}>
+          <Chip label={info.label} background={risk.background} color={risk.text} />
+        </View>
+        <Text style={styles.body}>{info.hint}</Text>
       </Card>
 
       <View style={styles.actions}>
@@ -36,6 +59,7 @@ export default function CheckCardScreen() {
         />
         <Button
           label="Anonymisiert senden"
+          disabled={!hasPii}
           onPress={() => {
             decide('send_anonymized');
             router.replace('/antwort');
@@ -65,7 +89,7 @@ export default function CheckCardScreen() {
 
 const styles = StyleSheet.create({
   container: { padding: spacing.m, gap: spacing.m },
-  body: { fontSize: 16, color: colors.text },
-  placeholder: { fontSize: 15, color: colors.muted, fontStyle: 'italic' },
+  body: { fontSize: 15, lineHeight: 22, color: colors.text },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s },
   actions: { gap: spacing.s, marginTop: spacing.s },
 });

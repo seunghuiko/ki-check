@@ -1,11 +1,18 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 
-import type { Decision, HistoryEntry, TrustRating } from '@/types';
+import { findScenario } from '@/data/scenarios';
+import { anonymize, checkQuestion } from '@/lib/check';
+import type { CheckResult, Decision, HistoryEntry, Scenario, TrustRating } from '@/types';
 
 interface SessionValue {
   /** Text in the input field; kept when the user goes back to edit. */
   draft: string;
   setDraft: (text: string) => void;
+  /** Prepared task the draft started from, if any. */
+  scenario: Scenario | undefined;
+  startScenario: (id: string) => void;
+  /** Check result for the current draft. */
+  check: CheckResult;
   /** Study condition: true = check card shown before sending (A/B toggle comes in step 5). */
   checkCardEnabled: boolean;
   history: HistoryEntry[];
@@ -14,44 +21,58 @@ interface SessionValue {
   /** Records the decision for the current draft and returns the new entry. */
   decide: (decision: Decision) => HistoryEntry;
   rateTrust: (id: string, trust: TrustRating) => void;
-  /** Clears the draft after a question is finished. */
+  /** Clears the draft and task after a question is finished. */
   reset: () => void;
 }
 
 const SessionContext = createContext<SessionValue | null>(null);
 
-const SENDS: Decision[] = ['send', 'send_anonymized'];
-
-// Placeholders until step 2 (dummy data) and step 3 (server + Claude API).
-function placeholderAnonymize(text: string) {
-  return text;
-}
-function placeholderAnswer() {
-  return 'Platzhalter-Antwort. Die echte Antwort kommt später über den Server.';
-}
+const FREE_TEXT_ANSWER =
+  'Platzhalter-Antwort. Für freie Fragen kommt die echte Antwort später über den Server.';
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState('');
+  const [scenarioId, setScenarioId] = useState<string | undefined>();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [currentId, setCurrentId] = useState<string | undefined>();
 
+  const scenario = findScenario(scenarioId);
+  const check = useMemo(() => checkQuestion(draft, scenario), [draft, scenario]);
+
+  const startScenario = useCallback((id: string) => {
+    const s = findScenario(id);
+    if (!s) return;
+    setScenarioId(id);
+    setDraft(s.prompt);
+  }, []);
+
   const decide = useCallback(
     (decision: Decision) => {
-      const isSend = SENDS.includes(decision);
-      const sent = !isSend ? null : decision === 'send_anonymized' ? placeholderAnonymize(draft) : draft;
+      const isSend = decision === 'send' || decision === 'send_anonymized';
+      const sent = !isSend ? null : decision === 'send_anonymized' ? anonymize(draft, check.findings) : draft;
+      // Dummy answer (step 2); an anonymized question gets an anonymized answer.
+      const answer = !isSend
+        ? undefined
+        : scenario
+          ? decision === 'send_anonymized'
+            ? (scenario.answerAnonymized ?? anonymize(scenario.answer, scenario.pii))
+            : scenario.answer
+          : FREE_TEXT_ANSWER;
       const entry: HistoryEntry = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         createdAt: new Date().toISOString(),
+        scenarioId: scenario?.id,
         original: draft,
         decision,
+        findings: check.findings,
         sent,
-        answer: isSend ? placeholderAnswer() : undefined,
+        answer,
       };
       setHistory((prev) => [entry, ...prev]);
       if (isSend) setCurrentId(entry.id);
       return entry;
     },
-    [draft],
+    [draft, check, scenario],
   );
 
   const rateTrust = useCallback((id: string, trust: TrustRating) => {
@@ -60,6 +81,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => {
     setDraft('');
+    setScenarioId(undefined);
     setCurrentId(undefined);
   }, []);
 
@@ -67,6 +89,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => ({
       draft,
       setDraft,
+      scenario,
+      startScenario,
+      check,
       checkCardEnabled: true,
       history,
       current: history.find((e) => e.id === currentId),
@@ -74,7 +99,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       rateTrust,
       reset,
     }),
-    [draft, history, currentId, decide, rateTrust, reset],
+    [draft, scenario, startScenario, check, history, currentId, decide, rateTrust, reset],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

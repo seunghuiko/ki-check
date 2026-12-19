@@ -22,7 +22,7 @@ export default function RootLayout() {
           options={{
             title: 'KI-Check',
             headerRight: () => (
-              <Link href="/verlauf" style={{ color: colors.primary, fontSize: 16 }}>
+              <Link href="/verlauf" style={{ color: colors.primary, fontSize: 16, paddingHorizontal: 8 }}>
                 <Text>Verlauf</Text>
               </Link>
             ),
