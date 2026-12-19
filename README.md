@@ -7,6 +7,7 @@ Ziel ist eine kleine Pilotstudie zu digitaler Souveränität: Senden Menschen mi
 Status: in Entwicklung (Dezember 2026). Entwickelt mit KI-Unterstützung (Claude Code).
 
 ## Struktur
-- `App.tsx`, `src/` – App
+- `src/app/` – Screens (Expo Router): Eingabe → Prüfkarte → Antwort, Verlauf
+- `src/state/`, `src/components/` – Sitzungszustand und UI-Bausteine
 - `server/` – kleiner Node-Server als Proxy zur Claude API (API-Schlüssel nur in `server/.env`)
 - `docs/` – Konzept und Studienmaterial
