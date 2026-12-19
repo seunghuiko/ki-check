@@ -1,0 +1,17 @@
+# KI-Check — 모바일 앱 프로토타입
+
+AI 챗봇에 질문을 보내기 직전에 개인 정보와 답의 신뢰도를 보여 주고, 사용자가 보내기·익명화·고치기·직접 찾기 중 고르게 하는 Expo(React Native) 앱.
+주제: mobile HCI, 디지털 주권, 사람과 AI의 신뢰. 상세 설계는 이 저장소 밖(로컬 `../job-agent/portfolio/ki-check-app/design.md`)에 있다 — 공개 저장소라 지원 계획·개인 정보는 여기에 쓰지 않는다.
+
+## 규칙
+- 사용자와의 대화: 한국어. 앱 UI: 독일어. 코드·커밋: 영어.
+- Expo API는 기억으로 쓰지 말고 `AGENTS.md` 지침대로 버전별 문서를 확인한다. 패키지는 `npx expo install`.
+- API 키는 앱 코드에 넣지 않는다. 앱 → `server/`(Node 중계 서버, `.env`의 ANTHROPIC_API_KEY) → Claude API.
+- 실제 개인 데이터를 수집하지 않는다. 파일럿은 준비된 가상 시나리오로 한다.
+- 이 저장소는 GitHub 공개 저장소다. `.env`, 참가자 로그(`study-data/`)는 커밋하지 않는다.
+- 커밋·push는 사용자 승인 후. 커밋 전 `git pull --rebase`.
+
+## 구조
+- `App.tsx`, `src/` — 앱 (화면: 입력 → 확인 카드 → 답변·신뢰 평가 → 기록)
+- `server/` — Node 중계 서버 (Claude API 호출, 개인 정보 분류)
+- `docs/` — 공개용 컨셉, 파일럿 자료(과제 시나리오·동의서·설문)
