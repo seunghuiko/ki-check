@@ -46,7 +46,7 @@ export default function CheckCardScreen() {
       </Card>
 
       <View style={[styles.hint, { borderLeftColor: risk.bar }]}>
-        <Text style={type.section}>Wie verlässlich ist die Antwort?</Text>
+        <Text style={type.section}>Worauf Sie bei der Antwort achten sollten</Text>
         <Chip label={info.label} background={risk.background} color={risk.text} />
         <Text style={type.body}>{info.hint}</Text>
       </View>
