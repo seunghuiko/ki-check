@@ -11,6 +11,9 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
+          headerTransparent: false,
+          headerStyle: { backgroundColor: colors.background },
+          headerShadowVisible: false,
           headerTintColor: colors.primary,
           headerTitleStyle: { color: colors.text },
           contentStyle: { backgroundColor: colors.background },
@@ -22,7 +25,7 @@ export default function RootLayout() {
           options={{
             title: 'KI-Check',
             headerRight: () => (
-              <Link href="/verlauf" style={{ color: colors.primary, fontSize: 16, paddingHorizontal: 8 }}>
+              <Link href="/verlauf" style={{ color: colors.primary, fontSize: 16, fontWeight: '600', paddingHorizontal: 8 }}>
                 <Text>Verlauf</Text>
               </Link>
             ),

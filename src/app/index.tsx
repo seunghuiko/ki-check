@@ -3,8 +3,9 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 
 import { Button } from '@/components/Button';
 import { scenarios } from '@/data/scenarios';
+import { QUESTION_INFO } from '@/lib/check';
 import { useSession } from '@/state/session';
-import { colors, spacing } from '@/theme';
+import { colors, radius, spacing, type } from '@/theme';
 
 /** Screen 1 – Eingabe: a plain chat input, plus the list of prepared tasks. */
 export default function InputScreen() {
@@ -26,35 +27,57 @@ export default function InputScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={100}
     >
-      <ScrollView style={styles.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.content}
+        contentInsetAdjustmentBehavior="automatic"
+        keyboardShouldPersistTaps="handled"
+      >
         {scenario ? (
           <View style={styles.task}>
-            <Text style={styles.taskLabel}>Aufgabe {scenarios.indexOf(scenario) + 1}</Text>
-            <Text style={styles.taskText}>{scenario.task}</Text>
-            <Pressable accessibilityRole="button" onPress={reset}>
+            <Text style={type.section}>Aufgabe {scenarios.indexOf(scenario) + 1}</Text>
+            <Text style={type.body}>{scenario.task}</Text>
+            <Text style={type.small}>Passen Sie die Frage unten an, wenn Sie möchten, und tippen Sie auf „Senden“.</Text>
+            <Pressable accessibilityRole="button" onPress={reset} hitSlop={8}>
               <Text style={styles.link}>Andere Aufgabe wählen</Text>
             </Pressable>
           </View>
         ) : (
           <>
-            <Text style={styles.heading}>Aufgabe wählen</Text>
-            <Text style={styles.hint}>Oder stellen Sie unten eine eigene Frage.</Text>
-            {scenarios.map((s, i) => (
-              <Pressable
-                key={s.id}
-                accessibilityRole="button"
-                onPress={() => startScenario(s.id)}
-                style={({ pressed }) => [styles.item, pressed && { opacity: 0.7 }]}
-              >
-                <Text style={styles.taskLabel}>Aufgabe {i + 1}</Text>
-                <Text style={styles.itemText}>{s.task}</Text>
-              </Pressable>
-            ))}
+            <View style={styles.intro}>
+              <Text style={type.title}>Aufgabe wählen</Text>
+              <Text style={type.subtitle}>Alle Personen und Daten in den Aufgaben sind erfunden.</Text>
+            </View>
+            <View style={styles.list}>
+              {scenarios.map((s, i) => (
+                <Pressable
+                  key={s.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Aufgabe ${i + 1}: ${s.task}`}
+                  onPress={() => startScenario(s.id)}
+                  style={({ pressed }) => [
+                    styles.row,
+                    i > 0 && styles.rowDivider,
+                    pressed && { backgroundColor: colors.sunken },
+                  ]}
+                >
+                  <View style={styles.number}>
+                    <Text style={styles.numberText}>{i + 1}</Text>
+                  </View>
+                  <View style={styles.rowText}>
+                    <Text style={styles.rowTitle}>{s.task}</Text>
+                    <Text style={type.small}>{QUESTION_INFO[s.questionType].label}</Text>
+                  </View>
+                  <Text style={styles.chevron}>›</Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={[type.small, styles.footnote]}>Oder stellen Sie unten eine eigene Frage.</Text>
           </>
         )}
       </ScrollView>
 
-      <View style={styles.inputRow}>
+      <View style={styles.inputBar}>
         <TextInput
           style={styles.input}
           value={draft}
@@ -71,42 +94,62 @@ export default function InputScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: spacing.m, gap: spacing.s },
+  container: { flex: 1 },
   flex: { flex: 1 },
-  content: { gap: spacing.s, paddingBottom: spacing.s },
-  heading: { fontSize: 20, fontWeight: '700', color: colors.text },
-  hint: { color: colors.muted, fontSize: 15, marginBottom: spacing.xs },
-  item: {
+  content: { padding: spacing.m, gap: spacing.m },
+  intro: { gap: spacing.xs, marginTop: spacing.s },
+  list: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
+    borderRadius: radius.m,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
-    borderRadius: 12,
-    padding: spacing.m,
-    gap: spacing.xs,
+    overflow: 'hidden',
   },
-  itemText: { fontSize: 15, color: colors.text },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.m, paddingVertical: 14, paddingHorizontal: spacing.m },
+  rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  number: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.round,
+    backgroundColor: colors.sunken,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  numberText: { fontSize: 13, fontWeight: '700', color: colors.primary },
+  rowText: { flex: 1, gap: 2 },
+  rowTitle: { fontSize: 15, lineHeight: 21, color: colors.text },
+  chevron: { fontSize: 22, color: colors.muted },
+  footnote: { textAlign: 'center' },
   task: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    borderRadius: 12,
+    borderRadius: radius.m,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.primary,
     padding: spacing.m,
-    gap: spacing.xs,
+    gap: spacing.s,
+    marginTop: spacing.s,
   },
-  taskLabel: { fontSize: 13, fontWeight: '700', color: colors.primary },
-  taskText: { fontSize: 16, color: colors.text },
-  link: { color: colors.primary, fontSize: 15, marginTop: spacing.xs },
-  inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.s },
+  link: { color: colors.primary, fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' },
+  inputBar: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.s,
+    padding: spacing.m,
+    paddingTop: spacing.s,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    backgroundColor: colors.background,
+  },
   input: {
     flex: 1,
-    minHeight: 48,
+    minHeight: 50,
     maxHeight: 160,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 12,
+    borderRadius: radius.m,
     paddingHorizontal: spacing.m,
-    paddingVertical: 12,
+    paddingVertical: 14,
     fontSize: 16,
     color: colors.text,
   },

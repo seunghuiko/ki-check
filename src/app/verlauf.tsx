@@ -20,6 +20,7 @@ export default function HistoryScreen() {
     <FlatList
       data={history}
       keyExtractor={(e) => e.id}
+      contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={styles.container}
       ListEmptyComponent={<Text style={styles.empty}>Noch keine Einträge.</Text>}
       renderItem={({ item }) => (

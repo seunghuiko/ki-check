@@ -23,7 +23,7 @@ export default function AnswerScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={styles.container} contentInsetAdjustmentBehavior="automatic">
       <Card title={current.decision === 'send_anonymized' ? 'Gesendet (anonymisiert)' : 'Gesendet'}>
         <Text style={styles.body}>{current.sent}</Text>
       </Card>

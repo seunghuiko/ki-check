@@ -1,81 +1,86 @@
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
+import { ChoiceButton } from '@/components/ChoiceButton';
 import { MarkedText } from '@/components/MarkedText';
 import { PII_LABEL, QUESTION_INFO } from '@/lib/check';
 import { useSession } from '@/state/session';
-import { colors, highlight, spacing } from '@/theme';
+import { colors, highlight, radius, spacing, type } from '@/theme';
 
 /** Screen 2 – Prüfkarte (core): personal data, question type, trust hint, four choices. */
 export default function CheckCardScreen() {
   const { draft, check, decide, reset } = useSession();
   const info = QUESTION_INFO[check.questionType];
   const risk = highlight.risk[info.risk];
-  const hasPii = check.findings.length > 0;
-  const types = [...new Set(check.findings.map((f) => f.type))];
+  const count = check.findings.length;
+  const hasPii = count > 0;
+
+  const summary = hasPii
+    ? `${count} persönliche ${count === 1 ? 'Angabe' : 'Angaben'} gefunden`
+    : 'Keine persönlichen Daten gefunden';
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView contentContainerStyle={styles.container} contentInsetAdjustmentBehavior="automatic">
+      <View style={styles.intro}>
+        <Text style={type.title}>Bevor Sie senden</Text>
+        <Text style={type.subtitle}>{summary} · {info.label}</Text>
+      </View>
+
       <Card title="Ihre Frage">
         <MarkedText text={draft} findings={check.findings} />
       </Card>
 
       <Card title="Persönliche Daten">
         {hasPii ? (
-          <>
-            <Text style={styles.body}>
-              {check.findings.length === 1
-                ? '1 persönliche Angabe gefunden:'
-                : `${check.findings.length} persönliche Angaben gefunden:`}
-            </Text>
-            <View style={styles.chips}>
-              {types.map((t) => (
-                <Chip key={t} label={PII_LABEL[t]} background={highlight.piiBackground} color={highlight.piiText} />
-              ))}
+          check.findings.map((f, i) => (
+            <View key={`${f.type}-${f.text}`} style={[styles.dataRow, i > 0 && styles.dataDivider]}>
+              <Text style={styles.dataType}>{PII_LABEL[f.type]}</Text>
+              <Text style={styles.dataValue}>{f.text}</Text>
             </View>
-          </>
+          ))
         ) : (
-          <Text style={styles.body}>Keine persönlichen Daten gefunden.</Text>
+          <Text style={type.body}>In Ihrer Frage wurden keine persönlichen Daten erkannt.</Text>
         )}
       </Card>
 
-      <Card title="Fragetyp und Vertrauenshinweis">
-        <View style={styles.chips}>
-          <Chip label={info.label} background={risk.background} color={risk.text} />
-        </View>
-        <Text style={styles.body}>{info.hint}</Text>
-      </Card>
+      <View style={[styles.hint, { borderLeftColor: risk.bar }]}>
+        <Text style={type.section}>Wie verlässlich ist die Antwort?</Text>
+        <Chip label={info.label} background={risk.background} color={risk.text} />
+        <Text style={type.body}>{info.hint}</Text>
+      </View>
 
-      <View style={styles.actions}>
-        <Button
+      <Text style={[type.section, styles.choicesTitle]}>Wie möchten Sie fortfahren?</Text>
+      <View style={styles.choices}>
+        <ChoiceButton
           label="Senden"
+          detail="Frage unverändert senden"
           onPress={() => {
             decide('send');
             router.replace('/antwort');
           }}
         />
-        <Button
+        <ChoiceButton
           label="Anonymisiert senden"
+          detail={hasPii ? 'Daten werden ersetzt' : 'Nichts zu ersetzen'}
           disabled={!hasPii}
           onPress={() => {
             decide('send_anonymized');
             router.replace('/antwort');
           }}
         />
-        <Button
+        <ChoiceButton
           label="Bearbeiten"
-          variant="secondary"
+          detail="Frage selbst ändern"
           onPress={() => {
             decide('edit');
             router.back();
           }}
         />
-        <Button
+        <ChoiceButton
           label="Selbst recherchieren"
-          variant="secondary"
+          detail="Nichts wird gesendet"
           onPress={() => {
             decide('self_research');
             reset();
@@ -88,8 +93,19 @@ export default function CheckCardScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: spacing.m, gap: spacing.m },
-  body: { fontSize: 15, lineHeight: 22, color: colors.text },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s },
-  actions: { gap: spacing.s, marginTop: spacing.s },
+  container: { padding: spacing.m, gap: spacing.m, paddingBottom: spacing.xl },
+  intro: { gap: spacing.xs, marginTop: spacing.s },
+  dataRow: { gap: 2, paddingVertical: spacing.s },
+  dataDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  dataType: { fontSize: 13, color: colors.muted },
+  dataValue: { fontSize: 16, fontWeight: '600', color: colors.text },
+  hint: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.m,
+    borderLeftWidth: 4,
+    padding: spacing.m,
+    gap: spacing.s,
+  },
+  choicesTitle: { marginTop: spacing.s },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s },
 });

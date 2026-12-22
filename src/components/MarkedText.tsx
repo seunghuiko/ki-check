@@ -23,5 +23,5 @@ export function MarkedText({ text, findings }: { text: string; findings: PiiFind
 
 const styles = StyleSheet.create({
   body: { fontSize: 16, lineHeight: 24, color: colors.text },
-  mark: { backgroundColor: highlight.piiBackground, color: highlight.piiText, fontWeight: '600' },
+  mark: { backgroundColor: highlight.piiBackground, color: highlight.piiText, fontWeight: '600', borderRadius: 4 },
 });

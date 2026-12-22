@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
-import { colors, spacing } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
 
 interface Props {
   label: string;
@@ -20,23 +20,24 @@ export function Button({ label, onPress, variant = 'primary', disabled }: Props)
       style={({ pressed }) => [
         styles.base,
         primary ? styles.primary : styles.secondary,
-        (pressed || disabled) && { opacity: disabled ? 0.4 : 0.7 },
+        pressed && { opacity: 0.75 },
+        disabled && { opacity: 0.35 },
       ]}
     >
-      <Text style={[styles.label, { color: primary ? colors.onPrimary : colors.primary }]}>{label}</Text>
+      <Text style={[styles.label, { color: primary ? colors.onPrimary : colors.text }]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 48,
-    borderRadius: 12,
-    paddingHorizontal: spacing.m,
+    minHeight: 50,
+    borderRadius: radius.m,
+    paddingHorizontal: spacing.l,
     alignItems: 'center',
     justifyContent: 'center',
   },
   primary: { backgroundColor: colors.primary },
-  secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.primary },
+  secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   label: { fontSize: 16, fontWeight: '600' },
 });

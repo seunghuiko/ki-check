@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { spacing } from '@/theme';
+import { radius, spacing } from '@/theme';
 
 export function Chip({ label, background, color }: { label: string; background: string; color: string }) {
   return (
@@ -11,6 +11,6 @@ export function Chip({ label, background, color }: { label: string; background: 
 }
 
 const styles = StyleSheet.create({
-  chip: { borderRadius: 999, paddingHorizontal: spacing.s + 2, paddingVertical: spacing.xs },
-  label: { fontSize: 13, fontWeight: '600' },
+  chip: { alignSelf: 'flex-start', borderRadius: radius.round, paddingHorizontal: spacing.s + 2, paddingVertical: 3 },
+  label: { fontSize: 12, fontWeight: '600', letterSpacing: 0.2 },
 });

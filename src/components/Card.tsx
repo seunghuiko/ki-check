@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
-import { colors, spacing } from '@/theme';
+import { colors, radius, spacing, type } from '@/theme';
 
-export function Card({ title, children }: { title: string; children: ReactNode }) {
+export function Card({ title, children, style }: { title?: string; children: ReactNode; style?: ViewStyle }) {
   return (
-    <View style={styles.card}>
-      <Text style={styles.title}>{title}</Text>
+    <View style={[styles.card, style]}>
+      {title && <Text style={type.section}>{title}</Text>}
       {children}
     </View>
   );
@@ -15,11 +15,10 @@ export function Card({ title, children }: { title: string; children: ReactNode }
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 12,
-    borderWidth: 1,
+    borderRadius: radius.m,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
     padding: spacing.m,
     gap: spacing.s,
   },
-  title: { fontSize: 13, fontWeight: '700', color: colors.muted, textTransform: 'uppercase' },
 });
