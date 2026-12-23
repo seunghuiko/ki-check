@@ -28,7 +28,7 @@ Bevor eine Frage an einen KI-Chatbot gesendet wird, zeigt die App eine kurze Pr�
 - Logs: AsyncStorage auf dem Gerät → JSON-Export über das Teilen-Menü → Auswertung in R (`jsonlite::fromJSON`). Pro Aufgabe eine Zeile (`trials`: Bedingung, Entscheidung, gesendete/enthaltene persönliche Daten, Bearbeitungen, Dauer, Vertrauen) und alle Einzelschritte mit Zeitstempel (`events`). Teilnehmende werden nur mit Kürzel (z. B. P01) erfasst.
 
 ## Pilotstudie
-- 5–8 Personen, vorbereitete fiktive Aufgaben-Szenarien (z. B. „Fasse den Arztbrief der fiktiven Person Maria zusammen“), Einwilligungserklärung.
+- 5–8 Personen, vorbereitete fiktive Aufgaben-Szenarien (z. B. „Fasse den Arztbrief der fiktiven Person Maria zusammen“), Einwilligungserklärung. Materialien: [`pilot/`](pilot/README.md).
 - Within-Subjects: Teil 1 und Teil 2, einmal ohne (A) und einmal mit Prüfkarte (B). Je Teil eine Aufgabe aus jedem der 6 Aufgabenpaare (12 Aufgaben). Ausbalanciert über die Teilnehmer-Nummer: Reihenfolge A/B, Zuordnung der Paar-Aufgaben zu den Teilen, zufällige Reihenfolge innerhalb eines Teils (P01–P04 decken alle Kombinationen ab).
 - Messung: Anteil gesendeter persönlicher Daten, Wahl von Bearbeiten/Anonymisieren, Bearbeitungszeit; kurze Items zu Kontrollerleben und Vertrauen, UEQ-S; Kurzinterview.
 - Auswertung deskriptiv + qualitativ (Pilotstudie, kleine Stichprobe).
