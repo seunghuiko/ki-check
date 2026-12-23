@@ -22,20 +22,21 @@ Bevor eine Frage an einen KI-Chatbot gesendet wird, zeigt die App eine kurze Pr�
 
 ## Technik
 - App: Expo (React Native, TypeScript), Test über Expo Go.
-- LLM: Claude API über einen kleinen Node-Server in `server/` (API-Schlüssel nur in `server/.env`, nie in der App).
-- Erkennung persönlicher Daten: 1. Regex (E-Mail, Telefon, IBAN, PLZ), 2. LLM-Klassifikation (Namen, Gesundheit, Adressen im Kontext).
-- Logs: AsyncStorage → JSON-Export → Auswertung in R.
+- Antworten: Für die Pilotstudie vorbereitet und je Aufgabe festgelegt. So erhalten alle Teilnehmenden dieselbe Antwort (Vertrauensurteile bleiben vergleichbar), und keine Eingabe verlässt das Gerät.
+- Erkennung persönlicher Daten, vollständig auf dem Gerät: 1. Regex (E-Mail, Telefon, IBAN mit Prüfsumme, Straße/PLZ), 2. hinterlegte Angaben der vorbereiteten Aufgaben (Namen, Gesundheit).
+- Später optional: Claude API über einen kleinen Node-Server in `server/` für echte Antworten und LLM-Klassifikation (API-Schlüssel nur in `server/.env`, nie in der App).
+- Logs: AsyncStorage auf dem Gerät → JSON-Export über das Teilen-Menü → Auswertung in R (`jsonlite::fromJSON`). Pro Aufgabe eine Zeile (`trials`: Bedingung, Entscheidung, gesendete/enthaltene persönliche Daten, Bearbeitungen, Dauer, Vertrauen) und alle Einzelschritte mit Zeitstempel (`events`). Teilnehmende werden nur mit Kürzel (z. B. P01) erfasst.
 
 ## Pilotstudie
-- 5–8 Personen, vorbereitete fiktive Aufgaben-Szenarien (z. B. „Fasse den Arztbrief der fiktiven Person Maria zusammen“), Einwilligungserklärung.
-- Within-Subjects: Version ohne / mit Prüfkarte, Reihenfolge ausbalanciert, 6 Aufgaben.
+- 5–8 Personen, vorbereitete fiktive Aufgaben-Szenarien (z. B. „Fasse den Arztbrief der fiktiven Person Maria zusammen“), Einwilligungserklärung. Materialien: [`pilot/`](pilot/README.md).
+- Within-Subjects: Teil 1 und Teil 2, einmal ohne (A) und einmal mit Prüfkarte (B). Je Teil eine Aufgabe aus jedem der 6 Aufgabenpaare (12 Aufgaben). Ausbalanciert über die Teilnehmer-Nummer: Reihenfolge A/B, Zuordnung der Paar-Aufgaben zu den Teilen, zufällige Reihenfolge innerhalb eines Teils (P01–P04 decken alle Kombinationen ab).
 - Messung: Anteil gesendeter persönlicher Daten, Wahl von Bearbeiten/Anonymisieren, Bearbeitungszeit; kurze Items zu Kontrollerleben und Vertrauen, UEQ-S; Kurzinterview.
 - Auswertung deskriptiv + qualitativ (Pilotstudie, kleine Stichprobe).
 
 ## Reihenfolge
 1. Screen-Flow und Ordnerstruktur
-2. Eingabe → Prüfkarte → Antwort mit Dummy-Daten
-3. Node-Server + Claude API
-4. Erkennung persönlicher Daten
-5. Studienmodus, Logs, Export
-6. Studienmaterial (Szenarien, Einwilligung, Fragebogen)
+2. Eingabe → Prüfkarte → Antwort mit vorbereiteten Aufgaben und Antworten
+3. Erkennung persönlicher Daten auf dem Gerät (Regex)
+4. Studienmodus, Logs, Export
+5. Studienmaterial (Szenarien, Einwilligung, Fragebogen)
+6. Optional: Node-Server + Claude API
