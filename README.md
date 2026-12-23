@@ -7,7 +7,8 @@ Ziel ist eine kleine Pilotstudie zu digitaler Souveränität: Senden Menschen mi
 Status: in Entwicklung (Dezember 2026). Entwickelt mit KI-Unterstützung (Claude Code).
 
 ## Struktur
-- `src/app/` – Screens (Expo Router): Eingabe → Prüfkarte → Antwort, Verlauf
+- `src/app/` – Screens (Expo Router): Eingabe → Prüfkarte → Antwort, Verlauf; Studie (Labor) sowie Teilnahme und Fragebogen (online)
 - `src/state/`, `src/components/` – Sitzungszustand und UI-Bausteine
 - `server/` – später optional: kleiner Node-Server als Proxy zur Claude API (API-Schlüssel nur in `server/.env`)
-- `docs/` – Konzept und Studienmaterial
+- `docs/` – Konzept und Studienmaterial (Online-Studie über einen Link: `docs/pilot/06-online.md`)
+- `.github/workflows/pages.yml` – Webversion auf GitHub Pages

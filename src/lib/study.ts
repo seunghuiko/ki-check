@@ -56,12 +56,13 @@ export function buildPlan(n: number): PlannedTask[] {
   return plan;
 }
 
-export function createSession(participantId: string): StudySession | undefined {
+export function createSession(participantId: string, mode: StudySession['mode'] = 'lab'): StudySession | undefined {
   const n = participantNumber(participantId);
   if (n === undefined) return undefined;
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     participantId: participantId.trim(),
+    mode,
     ...assignment(n),
     plan: buildPlan(n),
     trials: [],
@@ -79,7 +80,7 @@ export const CONDITION_LABEL: Record<Condition, string> = {
 export function buildExport(sessions: StudySession[]) {
   return {
     app: 'ki-check',
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt: new Date().toISOString(),
     sessions,
   };

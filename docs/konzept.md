@@ -17,7 +17,7 @@ Bevor eine Frage an einen KI-Chatbot gesendet wird, zeigt die App eine kurze Pr�
 4. **Verlauf** – was gesendet und was entfernt wurde; Export der Studienlogs.
 
 ## Umfang
-- Drin: 4 Screens, deutsche UI, Studienmodus A/B (Prüfkarte an/aus), lokale Logs (JSON-Export).
+- Drin: 4 Screens, deutsche UI, Studienmodus A/B (Prüfkarte an/aus), lokale Logs (JSON-Export); Online-Variante über persönlichen Link mit Einwilligung und Fragebogen in der App.
 - Nicht drin: Login, App-Store, echte personenbezogene Daten, Mehrsprachigkeit.
 
 ## Technik
@@ -26,6 +26,7 @@ Bevor eine Frage an einen KI-Chatbot gesendet wird, zeigt die App eine kurze Pr�
 - Erkennung persönlicher Daten, vollständig auf dem Gerät: 1. Regex (E-Mail, Telefon, IBAN mit Prüfsumme, Straße/PLZ), 2. hinterlegte Angaben der vorbereiteten Aufgaben (Namen, Gesundheit).
 - Später optional: Claude API über einen kleinen Node-Server in `server/` für echte Antworten und LLM-Klassifikation (API-Schlüssel nur in `server/.env`, nie in der App).
 - Logs: AsyncStorage auf dem Gerät → JSON-Export über das Teilen-Menü → Auswertung in R (`jsonlite::fromJSON`). Pro Aufgabe eine Zeile (`trials`: Bedingung, Entscheidung, gesendete/enthaltene persönliche Daten, Bearbeitungen, Dauer, Vertrauen) und alle Einzelschritte mit Zeitstempel (`events`). Teilnehmende werden nur mit Kürzel (z. B. P01) erfasst.
+- Online-Variante: Webversion auf GitHub Pages, Link `…/ki-check/?pid=P03`. Die App sendet die Sitzung (gleiches Format, plus Fragebogenantworten) nach Teil 1 und am Ende an eine Supabase-Tabelle in der EU, in die mit dem öffentlichen Schlüssel nur eingefügt, aber nicht gelesen werden kann. Einrichtung: [`pilot/06-online.md`](pilot/06-online.md).
 
 ## Pilotstudie
 - 5–8 Personen, vorbereitete fiktive Aufgaben-Szenarien (z. B. „Fasse den Arztbrief der fiktiven Person Maria zusammen“), Einwilligungserklärung. Materialien: [`pilot/`](pilot/README.md).
@@ -39,4 +40,5 @@ Bevor eine Frage an einen KI-Chatbot gesendet wird, zeigt die App eine kurze Pr�
 3. Erkennung persönlicher Daten auf dem Gerät (Regex)
 4. Studienmodus, Logs, Export
 5. Studienmaterial (Szenarien, Einwilligung, Fragebogen)
-6. Optional: Node-Server + Claude API
+6. Online-Variante: Webversion, Link pro Person, Einwilligung und Fragebogen in der App, Upload zu Supabase
+7. Optional: Node-Server + Claude API

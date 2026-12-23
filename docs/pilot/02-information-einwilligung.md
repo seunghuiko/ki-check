@@ -1,5 +1,7 @@
 # Information zur Studie und Einwilligungserklärung
 
+> Fassung für die Laborvariante. Die Online-Variante zeigt eine angepasste Kurzfassung direkt in der App (`src/app/teilnahme.tsx`, siehe [`06-online.md`](06-online.md)).
+
 **Studie:** KI-Check – Wie Menschen entscheiden, was sie einem KI-Assistenten schicken
 **Studienleitung:** [Name], [Hochschule / Institut], [E-Mail]
 

@@ -1,0 +1,57 @@
+# Builds the web version and publishes it on GitHub Pages:
+# https://<owner>.github.io/<repo>/  (participant links: …/?pid=P01)
+# Settings: Pages → Source "GitHub Actions"; study settings as repository variables (see docs/pilot/06-online.md).
+name: Deploy web to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_BASE_URL: /${{ github.event.repository.name }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_KEY }}
+      EXPO_PUBLIC_STUDY_CONTACT: ${{ vars.EXPO_PUBLIC_STUDY_CONTACT }}
+      EXPO_PUBLIC_STUDY_DELETE_BY: ${{ vars.EXPO_PUBLIC_STUDY_DELETE_BY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Export web build
+        run: |
+          # Expo inlines EXPO_PUBLIC_* from .env; write the repository variables there.
+          env | grep '^EXPO_PUBLIC_' > .env || true
+          npx expo export -p web
+          # Single-page app: serve index.html for deep links, and skip Jekyll (keeps the _expo folder).
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

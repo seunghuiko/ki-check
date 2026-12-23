@@ -1,11 +1,11 @@
-import { Redirect, router, Stack } from 'expo-router';
+import { Redirect, router, Stack, useIsFocused } from 'expo-router';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { HeaderLink } from '@/components/HeaderLink';
 import { scenarios } from '@/data/scenarios';
 import { QUESTION_INFO } from '@/lib/check';
-import { useSession } from '@/state/session';
+import { routeForPhase, useSession } from '@/state/session';
 import { useStudy } from '@/state/study';
 import { colors, radius, spacing, type } from '@/theme';
 
@@ -15,9 +15,11 @@ export default function InputScreen() {
   const study = useStudy();
   const empty = draft.trim().length === 0;
   const inStudy = study.phase !== 'idle';
+  const focused = useIsFocused();
 
-  if (study.phase === 'pause') return <Redirect href="/pause" />;
-  if (study.phase === 'done') return <Redirect href="/ende" />;
+  if (!study.loaded) return null;
+  // Only the visible screen redirects; a hidden one below would navigate a second time.
+  if (study.phase !== 'idle' && study.phase !== 'task') return focused ? <Redirect href={routeForPhase(study.phase)} /> : null;
 
   function submit() {
     if (checkCardEnabled) {
@@ -37,10 +39,13 @@ export default function InputScreen() {
       <Stack.Screen
         options={{
           // Participants see no history and no task list; the researcher reaches the study screen via "⋯".
+          // Online participants get no researcher access at all.
           headerLeft: inStudy ? undefined : () => <HeaderLink href="/studie" label="Studie" />,
-          headerRight: inStudy
-            ? () => <HeaderLink href="/studie" label="⋯" accessibilityLabel="Studienleitung" />
-            : () => <HeaderLink href="/verlauf" label="Verlauf" />,
+          headerRight: study.online
+            ? undefined
+            : inStudy
+              ? () => <HeaderLink href="/studie" label="⋯" accessibilityLabel="Studienleitung" />
+              : () => <HeaderLink href="/verlauf" label="Verlauf" />,
         }}
       />
       <ScrollView
@@ -49,7 +54,7 @@ export default function InputScreen() {
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
-        {!study.loaded ? null : inStudy && study.active ? (
+        {inStudy && study.active ? (
           <View style={styles.task}>
             <Text style={type.section}>
               Teil {study.currentTask?.block} · Aufgabe {study.taskIndex + 1} von {study.active.plan.length}
