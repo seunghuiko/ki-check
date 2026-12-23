@@ -1,4 +1,5 @@
 import { Redirect, router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
@@ -9,6 +10,8 @@ import { spacing, type } from '@/theme';
 /** Between block 1 and 2: the researcher can hand out the questionnaire for part 1. */
 export default function PauseScreen() {
   const study = useStudy();
+  const [leaving, setLeaving] = useState(false);
+  if (leaving) return null;
   if (study.phase !== 'pause') return <Redirect href="/" />;
 
   return (
@@ -20,6 +23,7 @@ export default function PauseScreen() {
       <Button
         label="Weiter mit Teil 2"
         onPress={() => {
+          setLeaving(true);
           study.continueAfterPause();
           router.dismissTo('/');
         }}

@@ -198,7 +198,18 @@ export function useSession() {
   return ctx;
 }
 
-/** Where to go after a study task is finished. */
-export function routeForPhase(phase: Phase): '/' | '/pause' | '/ende' {
-  return phase === 'pause' ? '/pause' : phase === 'done' ? '/ende' : '/';
+/** Screen for each study phase. */
+export function routeForPhase(phase: Phase) {
+  switch (phase) {
+    case 'consent':
+      return '/teilnahme' as const;
+    case 'questionnaire':
+      return '/fragebogen' as const;
+    case 'pause':
+      return '/pause' as const;
+    case 'done':
+      return '/ende' as const;
+    default:
+      return '/' as const;
+  }
 }

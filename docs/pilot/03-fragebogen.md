@@ -5,6 +5,7 @@ Teilnehmer-Kürzel: ________ (von der Studienleitung eingetragen)
 Wenn nicht anders angegeben: **1 = trifft gar nicht zu … 5 = trifft voll zu**. Bitte kreuzen Sie jeweils eine Zahl an.
 
 > Hinweis für die Studienleitung: Die Aussagen in Teil A, B/C und D sind für diese Pilotstudie selbst formuliert und nicht validiert; sie dienen der Exploration. Der UEQ-S ist ein validiertes Instrument (Schrepp, Hinderks & Thomaschewski, 2017). Vor dem Einsatz die offizielle deutsche Fassung unter ueq-online.org mit der Liste unten abgleichen.
+> Online-Variante: dieselben Items in der App (`src/data/questionnaire.ts`), dazu am Ende zwei freiwillige offene Fragen anstelle des Interviews (O1, O2).
 
 ---
 

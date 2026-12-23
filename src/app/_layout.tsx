@@ -27,6 +27,11 @@ export default function RootLayout() {
           <Stack.Screen name="antwort" options={{ title: 'Antwort', headerBackVisible: false, headerLeft: () => null, gestureEnabled: false }} />
           <Stack.Screen name="verlauf" options={{ title: 'Verlauf' }} />
           <Stack.Screen name="studie" options={{ title: 'Studienleitung' }} />
+          <Stack.Screen name="teilnahme" options={{ title: 'Teilnahme', headerBackVisible: false, headerLeft: () => null }} />
+          <Stack.Screen
+            name="fragebogen"
+            options={{ title: 'Fragebogen', headerBackVisible: false, headerLeft: () => null, gestureEnabled: false }}
+          />
           <Stack.Screen name="pause" options={{ title: 'Pause', headerBackVisible: false, headerLeft: () => null, gestureEnabled: false }} />
           <Stack.Screen name="ende" options={{ title: 'Geschafft', headerBackVisible: false, headerLeft: () => null, gestureEnabled: false }} />
         </Stack>

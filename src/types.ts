@@ -106,9 +106,28 @@ export interface Trial {
   trust: TrustRating | null;
 }
 
+/** One upload attempt of the online study. */
+export interface UploadRecord {
+  kind: 'partial' | 'final';
+  at: string;
+  ok: boolean;
+  error?: string;
+}
+
 export interface StudySession {
   id: string;
   participantId: string;
+  /** lab: researcher runs the session on the study phone; online: participant opens a personal link. */
+  mode: 'lab' | 'online';
+  /** Online only: when consent was given. */
+  consentAt?: string;
+  /** Online only: questionnaire answers, keyed "<part>_<item>", e.g. "B_K1". */
+  answers?: Record<string, string | number>;
+  /** Online only: completed questionnaire parts. */
+  questionnaires?: ('A' | 'B' | 'C' | 'D')[];
+  /** Online only: screen size and platform, to tell phones from desktops. */
+  client?: { platform: string; width: number; height: number };
+  uploads?: UploadRecord[];
   /** AB = first without check card, then with it. */
   order: 'AB' | 'BA';
   /** Which task of each pair goes into block 1 (0 or 1). */
