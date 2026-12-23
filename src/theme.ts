@@ -12,6 +12,7 @@ export const colors = {
   border: '#E2DED5',
   primary: '#24324A',
   onPrimary: '#FFFFFF',
+  warning: '#8A2F22',
 };
 
 export const spacing = { xs: 4, s: 8, m: 16, l: 24, xl: 32 };

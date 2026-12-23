@@ -53,3 +53,70 @@ export interface HistoryEntry {
   answer?: string;
   trust?: TrustRating;
 }
+
+/** Study condition: A = without check card, B = with check card. */
+export type Condition = 'A' | 'B';
+
+export interface PlannedTask {
+  scenarioId: string;
+  pair: number;
+  block: 1 | 2;
+  condition: Condition;
+}
+
+/** Every action with a timestamp, for process analysis. */
+export interface StudyEvent {
+  at: string; // ISO timestamp
+  taskIndex: number;
+  type: 'task_start' | 'decision' | 'task_end';
+  decision?: Decision;
+  /** Question text at the moment of the event. */
+  text?: string;
+}
+
+/** One row per task: the unit of analysis (FF1/FF2). */
+export interface Trial {
+  participantId: string;
+  taskIndex: number; // 0-based position in the session
+  block: 1 | 2;
+  condition: Condition;
+  cardShown: boolean;
+  scenarioId: string;
+  pair: number;
+  questionType: QuestionType;
+  originalPrompt: string;
+  /** Text that left the device; null if nothing was sent (self research). */
+  sentText: string | null;
+  finalDecision: Decision;
+  /** How often "Bearbeiten" was chosen on the check card. */
+  editCount: number;
+  /** Whether the text was changed before it was sent (by editing or anonymizing). */
+  textChanged: boolean;
+  /** Personal data in the prepared prompt (ground truth). */
+  piiTotal: number;
+  /** Ground-truth items still contained in the sent text. */
+  piiSent: number;
+  piiSentTypes: PiiType[];
+  /** Personal data in the sent text that was not in the prompt (added by the participant). */
+  piiAdded: number;
+  startedAt: string;
+  decidedAt: string;
+  /** Task start → final decision, in milliseconds. */
+  durationMs: number;
+  trust: TrustRating | null;
+}
+
+export interface StudySession {
+  id: string;
+  participantId: string;
+  /** AB = first without check card, then with it. */
+  order: 'AB' | 'BA';
+  /** Which task of each pair goes into block 1 (0 or 1). */
+  taskSet: 0 | 1;
+  plan: PlannedTask[];
+  trials: Trial[];
+  events: StudyEvent[];
+  startedAt: string;
+  finishedAt?: string;
+  aborted?: boolean;
+}

@@ -3,7 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
-import { useSession } from '@/state/session';
+import { routeForPhase, useSession } from '@/state/session';
+import { useStudy } from '@/state/study';
 import { colors, spacing } from '@/theme';
 import type { TrustRating } from '@/types';
 
@@ -11,7 +12,9 @@ const RATINGS: TrustRating[] = [1, 2, 3, 4, 5];
 
 /** Screen 3 – Antwort: the chatbot answer plus a 1–5 trust rating. */
 export default function AnswerScreen() {
-  const { current, rateTrust, reset } = useSession();
+  const { current, rateTrust, reset, completeTask } = useSession();
+  const study = useStudy();
+  const inStudy = study.phase === 'task';
 
   if (!current) {
     return (
@@ -57,11 +60,17 @@ export default function AnswerScreen() {
       </Card>
 
       <Button
-        label="Neue Frage"
+        label={inStudy ? 'Weiter' : 'Neue Frage'}
         disabled={current.trust === undefined}
         onPress={() => {
-          reset();
-          router.dismissTo('/');
+          if (inStudy) {
+            const next = completeTask(current.trust ?? null);
+            if (next === 'task') router.dismissTo('/');
+            else router.replace(routeForPhase(next));
+          } else {
+            reset();
+            router.dismissTo('/');
+          }
         }}
       />
     </ScrollView>

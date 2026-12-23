@@ -12,8 +12,8 @@ AI 챗봇에 질문을 보내기 직전에 개인 정보와 답의 신뢰도를 
 - 커밋·push는 사용자 승인 후. 커밋 전 `git pull --rebase`.
 
 ## 구조
-- `src/app/` — Expo Router 화면만 (`index` 입력 → `pruefkarte` 확인 카드 → `antwort` 답변·신뢰 평가, `verlauf` 기록). 화면이 아닌 코드는 여기 두지 않는다.
-- `src/state/` — 세션 상태(입력 초안, 결정, 기록), `src/components/` — 공용 UI, `src/types.ts`, `src/theme.ts`
-- `src/data/scenarios.ts` — 가상 파일럿 과제(짝 지은 6쌍, 개인 정보 정답 포함), `src/lib/check.ts` — 확인 카드 로직(regex + 시나리오 정답, 기기 안에서만)
+- `src/app/` — Expo Router 화면만 (`index` 입력 → `pruefkarte` 확인 카드 → `antwort` 답변·신뢰 평가, `verlauf` 기록; 연구 모드: `studie` 연구자 설정·내보내기, `pause` 두 부분 사이, `ende`). 화면이 아닌 코드는 여기 두지 않는다.
+- `src/state/` — `session.tsx` 입력 초안·결정·기록, `study.tsx` 연구 세션(AsyncStorage 저장), `src/components/` — 공용 UI, `src/types.ts`, `src/theme.ts`
+- `src/data/scenarios.ts` — 가상 파일럿 과제(짝 지은 6쌍, 개인 정보 정답 포함), `src/lib/check.ts`·`detect.ts` — 확인 카드 로직(regex + 시나리오 정답, 기기 안에서만), `src/lib/study.ts` — 참가자 배정(균형화)·내보내기 형식
 - `server/` — (나중에, 선택) Node 중계 서버. 지금은 `.env.example`만 있다.
 - `docs/` — 공개용 컨셉, 파일럿 자료(과제 시나리오·동의서·설문)

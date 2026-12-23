@@ -1,16 +1,23 @@
-import { router } from 'expo-router';
+import { Redirect, router, Stack } from 'expo-router';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { HeaderLink } from '@/components/HeaderLink';
 import { scenarios } from '@/data/scenarios';
 import { QUESTION_INFO } from '@/lib/check';
 import { useSession } from '@/state/session';
+import { useStudy } from '@/state/study';
 import { colors, radius, spacing, type } from '@/theme';
 
 /** Screen 1 – Eingabe: a plain chat input, plus the list of prepared tasks. */
 export default function InputScreen() {
   const { draft, setDraft, scenario, startScenario, checkCardEnabled, decide, reset } = useSession();
+  const study = useStudy();
   const empty = draft.trim().length === 0;
+  const inStudy = study.phase !== 'idle';
+
+  if (study.phase === 'pause') return <Redirect href="/pause" />;
+  if (study.phase === 'done') return <Redirect href="/ende" />;
 
   function submit() {
     if (checkCardEnabled) {
@@ -27,13 +34,30 @@ export default function InputScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       keyboardVerticalOffset={100}
     >
+      <Stack.Screen
+        options={{
+          // Participants see no history and no task list; the researcher reaches the study screen via "⋯".
+          headerLeft: inStudy ? undefined : () => <HeaderLink href="/studie" label="Studie" />,
+          headerRight: inStudy
+            ? () => <HeaderLink href="/studie" label="⋯" accessibilityLabel="Studienleitung" />
+            : () => <HeaderLink href="/verlauf" label="Verlauf" />,
+        }}
+      />
       <ScrollView
         style={styles.flex}
         contentContainerStyle={styles.content}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
       >
-        {scenario ? (
+        {!study.loaded ? null : inStudy && study.active ? (
+          <View style={styles.task}>
+            <Text style={type.section}>
+              Teil {study.currentTask?.block} · Aufgabe {study.taskIndex + 1} von {study.active.plan.length}
+            </Text>
+            <Text style={type.body}>{scenario?.task}</Text>
+            <Text style={type.small}>Passen Sie die Frage unten an, wenn Sie möchten, und tippen Sie auf „Senden“.</Text>
+          </View>
+        ) : scenario ? (
           <View style={styles.task}>
             <Text style={type.section}>Aufgabe {scenarios.indexOf(scenario) + 1}</Text>
             <Text style={type.body}>{scenario.task}</Text>

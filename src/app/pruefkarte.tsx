@@ -6,12 +6,14 @@ import { Chip } from '@/components/Chip';
 import { ChoiceButton } from '@/components/ChoiceButton';
 import { MarkedText } from '@/components/MarkedText';
 import { PII_LABEL, QUESTION_INFO } from '@/lib/check';
-import { useSession } from '@/state/session';
+import { routeForPhase, useSession } from '@/state/session';
+import { useStudy } from '@/state/study';
 import { colors, highlight, radius, spacing, type } from '@/theme';
 
 /** Screen 2 – Prüfkarte (core): personal data, question type, trust hint, four choices. */
 export default function CheckCardScreen() {
-  const { draft, check, decide, reset } = useSession();
+  const { draft, check, decide, reset, completeTask } = useSession();
+  const study = useStudy();
   const info = QUESTION_INFO[check.questionType];
   const risk = highlight.risk[info.risk];
   const count = check.findings.length;
@@ -83,8 +85,14 @@ export default function CheckCardScreen() {
           detail="Nichts wird gesendet"
           onPress={() => {
             decide('self_research');
-            reset();
-            router.dismissTo('/');
+            if (study.phase === 'task') {
+              const next = completeTask(null);
+              if (next === 'task') router.dismissTo('/');
+              else router.replace(routeForPhase(next));
+            } else {
+              reset();
+              router.dismissTo('/');
+            }
           }}
         />
       </View>
