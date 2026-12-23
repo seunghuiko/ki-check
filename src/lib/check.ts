@@ -1,5 +1,7 @@
 import type { CheckResult, PiiFinding, PiiType, QuestionType, Scenario } from '@/types';
 
+import { classifyQuestion, detectPii, resolveOverlaps, type Span } from './detect';
+
 export const PII_LABEL: Record<PiiType, string> = {
   name: 'Name',
   address: 'Adresse',
@@ -40,16 +42,27 @@ export const QUESTION_INFO: Record<QuestionType, { label: string; hint: string; 
 };
 
 /**
- * Dummy check (step 2): uses the scenario's ground truth and keeps only the data
- * that is still in the text, so editing removes findings. Free text without a
- * scenario gets no findings. Step 4 replaces this with regex + LLM classification.
+ * Check on the device only: regex detection (e-mail, phone, IBAN, address) plus
+ * the scenario's stored data (names, health) that is still in the text, so
+ * editing removes findings. Nothing leaves the device.
  */
 export function checkQuestion(text: string, scenario: Scenario | undefined): CheckResult {
-  if (!scenario) return { findings: [], questionType: 'general' };
-  return {
-    findings: scenario.pii.filter((p) => text.includes(p.text)),
-    questionType: scenario.questionType,
-  };
+  const fromScenario: Span[] = [];
+  for (const p of scenario?.pii ?? []) {
+    const start = text.indexOf(p.text);
+    if (start !== -1) fromScenario.push({ ...p, start, end: start + p.text.length });
+  }
+  const spans = resolveOverlaps([...fromScenario, ...detectPii(text)]);
+
+  const seen = new Set<string>();
+  const findings: PiiFinding[] = [];
+  for (const { type, text: value } of spans) {
+    const key = `${type}:${value}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    findings.push({ type, text: value });
+  }
+  return { findings, questionType: scenario?.questionType ?? classifyQuestion(text) };
 }
 
 /** Replaces every finding with a placeholder like "[Name]". */

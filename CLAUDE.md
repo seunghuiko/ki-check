@@ -6,7 +6,7 @@ AI 챗봇에 질문을 보내기 직전에 개인 정보와 답의 신뢰도를 
 ## 규칙
 - 사용자와의 대화: 한국어. 앱 UI: 독일어. 코드·커밋: 영어.
 - Expo API는 기억으로 쓰지 말고 `AGENTS.md` 지침대로 버전별 문서를 확인한다. 패키지는 `npx expo install`.
-- API 키는 앱 코드에 넣지 않는다. 앱 → `server/`(Node 중계 서버, `.env`의 ANTHROPIC_API_KEY) → Claude API.
+- 파일럿은 API 없이 진행한다: 답변은 시나리오별로 미리 준비하고, 개인 정보 탐지는 기기 안에서만 한다. 나중에 API를 붙이면 키는 앱 코드에 넣지 않는다. 앱 → `server/`(Node 중계 서버, `.env`의 ANTHROPIC_API_KEY) → Claude API.
 - 실제 개인 데이터를 수집하지 않는다. 파일럿은 준비된 가상 시나리오로 한다.
 - 이 저장소는 GitHub 공개 저장소다. `.env`, 참가자 로그(`study-data/`)는 커밋하지 않는다.
 - 커밋·push는 사용자 승인 후. 커밋 전 `git pull --rebase`.
@@ -14,6 +14,6 @@ AI 챗봇에 질문을 보내기 직전에 개인 정보와 답의 신뢰도를 
 ## 구조
 - `src/app/` — Expo Router 화면만 (`index` 입력 → `pruefkarte` 확인 카드 → `antwort` 답변·신뢰 평가, `verlauf` 기록). 화면이 아닌 코드는 여기 두지 않는다.
 - `src/state/` — 세션 상태(입력 초안, 결정, 기록), `src/components/` — 공용 UI, `src/types.ts`, `src/theme.ts`
-- `src/data/scenarios.ts` — 가상 파일럿 과제(짝 지은 6쌍, 개인 정보 정답 포함), `src/lib/check.ts` — 확인 카드 로직(지금은 시나리오 정답 기반 더미, 4단계에서 regex + LLM으로 교체)
-- `server/` — Node 중계 서버 (Claude API 호출, 개인 정보 분류)
+- `src/data/scenarios.ts` — 가상 파일럿 과제(짝 지은 6쌍, 개인 정보 정답 포함), `src/lib/check.ts` — 확인 카드 로직(regex + 시나리오 정답, 기기 안에서만)
+- `server/` — (나중에, 선택) Node 중계 서버. 지금은 `.env.example`만 있다.
 - `docs/` — 공개용 컨셉, 파일럿 자료(과제 시나리오·동의서·설문)

@@ -22,8 +22,9 @@ Bevor eine Frage an einen KI-Chatbot gesendet wird, zeigt die App eine kurze Pr�
 
 ## Technik
 - App: Expo (React Native, TypeScript), Test über Expo Go.
-- LLM: Claude API über einen kleinen Node-Server in `server/` (API-Schlüssel nur in `server/.env`, nie in der App).
-- Erkennung persönlicher Daten: 1. Regex (E-Mail, Telefon, IBAN, PLZ), 2. LLM-Klassifikation (Namen, Gesundheit, Adressen im Kontext).
+- Antworten: Für die Pilotstudie vorbereitet und je Aufgabe festgelegt. So erhalten alle Teilnehmenden dieselbe Antwort (Vertrauensurteile bleiben vergleichbar), und keine Eingabe verlässt das Gerät.
+- Erkennung persönlicher Daten, vollständig auf dem Gerät: 1. Regex (E-Mail, Telefon, IBAN mit Prüfsumme, Straße/PLZ), 2. hinterlegte Angaben der vorbereiteten Aufgaben (Namen, Gesundheit).
+- Später optional: Claude API über einen kleinen Node-Server in `server/` für echte Antworten und LLM-Klassifikation (API-Schlüssel nur in `server/.env`, nie in der App).
 - Logs: AsyncStorage → JSON-Export → Auswertung in R.
 
 ## Pilotstudie
@@ -34,8 +35,8 @@ Bevor eine Frage an einen KI-Chatbot gesendet wird, zeigt die App eine kurze Pr�
 
 ## Reihenfolge
 1. Screen-Flow und Ordnerstruktur
-2. Eingabe → Prüfkarte → Antwort mit Dummy-Daten
-3. Node-Server + Claude API
-4. Erkennung persönlicher Daten
-5. Studienmodus, Logs, Export
-6. Studienmaterial (Szenarien, Einwilligung, Fragebogen)
+2. Eingabe → Prüfkarte → Antwort mit vorbereiteten Aufgaben und Antworten
+3. Erkennung persönlicher Daten auf dem Gerät (Regex)
+4. Studienmodus, Logs, Export
+5. Studienmaterial (Szenarien, Einwilligung, Fragebogen)
+6. Optional: Node-Server + Claude API

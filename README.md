@@ -9,5 +9,5 @@ Status: in Entwicklung (Dezember 2026). Entwickelt mit KI-Unterstützung (Claude
 ## Struktur
 - `src/app/` – Screens (Expo Router): Eingabe → Prüfkarte → Antwort, Verlauf
 - `src/state/`, `src/components/` – Sitzungszustand und UI-Bausteine
-- `server/` – kleiner Node-Server als Proxy zur Claude API (API-Schlüssel nur in `server/.env`)
+- `server/` – später optional: kleiner Node-Server als Proxy zur Claude API (API-Schlüssel nur in `server/.env`)
 - `docs/` – Konzept und Studienmaterial

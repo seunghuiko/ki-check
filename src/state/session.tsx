@@ -27,8 +27,9 @@ interface SessionValue {
 
 const SessionContext = createContext<SessionValue | null>(null);
 
+// The pilot has no live AI: answers are prepared per task, so free questions get this note.
 const FREE_TEXT_ANSWER =
-  'Platzhalter-Antwort. Für freie Fragen kommt die echte Antwort später über den Server.';
+  'In dieser Studienversion gibt es Antworten nur für die vorbereiteten Aufgaben. Bitte wählen Sie eine Aufgabe aus der Liste.';
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState('');
@@ -50,7 +51,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     (decision: Decision) => {
       const isSend = decision === 'send' || decision === 'send_anonymized';
       const sent = !isSend ? null : decision === 'send_anonymized' ? anonymize(draft, check.findings) : draft;
-      // Dummy answer (step 2); an anonymized question gets an anonymized answer.
+      // Prepared answer; an anonymized question gets an anonymized answer.
       const answer = !isSend
         ? undefined
         : scenario
